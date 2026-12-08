@@ -23,6 +23,9 @@ export default function AppFooter() {
           <Link className='text-[#55564d] transition-colors hover:text-primary' href='/auth/login' prefetch={false}>
             Merchant sign in
           </Link>
+          <Link className='text-[#55564d] transition-colors hover:text-primary' href='/privacy'>
+            Privacy policy
+          </Link>
         </nav>
       </div>
     </footer>

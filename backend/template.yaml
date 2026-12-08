@@ -136,6 +136,7 @@ Resources:
     Properties:
       Domain: !Ref CognitoDomainPrefix
       UserPoolId: !Ref UserPool
+      ManagedLoginVersion: 2
 
   # Google as an identity provider (only created when GoogleClientId is set).
   # In Google Cloud Console add this Authorized redirect URI to the OAuth client:
@@ -180,6 +181,76 @@ Resources:
         IdToken: minutes
         AccessToken: minutes
         RefreshToken: days
+
+  # Managed Login v2 branding matching frontend/app/globals.css and BrandMark.
+  UserPoolClientBranding:
+    Type: AWS::Cognito::ManagedLoginBranding
+    DependsOn: UserPoolDomain
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientId: !Ref UserPoolClient
+      UseCognitoProvidedValues: false
+      Assets:
+        - Category: FORM_LOGO
+          ColorMode: LIGHT
+          Extension: SVG
+          Bytes: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDQ4IDQ4IiBmaWxsPSJub25lIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxNSIgZmlsbD0iIzI0NDYzYiIvPjxwYXRoIGQ9Ik0xMyAzNFYxNGwxMSAxMiAxMS0xMnYyMCIgc3Ryb2tlPSIjZjdmMmU5IiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMTIiIHI9IjQiIGZpbGw9IiNjOTRmM2QiLz48L3N2Zz4=
+        - Category: FAVICON_SVG
+          ColorMode: LIGHT
+          Extension: SVG
+          Bytes: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDQ4IDQ4IiBmaWxsPSJub25lIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxNSIgZmlsbD0iIzI0NDYzYiIvPjxwYXRoIGQ9Ik0xMyAzNFYxNGwxMSAxMiAxMS0xMnYyMCIgc3Ryb2tlPSIjZjdmMmU5IiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMTIiIHI9IjQiIGZpbGw9IiNjOTRmM2QiLz48L3N2Zz4=
+      Settings:
+        categories:
+          global:
+            colorSchemeMode: LIGHT
+            pageHeader:
+              enabled: false
+            pageFooter:
+              enabled: false
+        componentClasses:
+          buttons:
+            borderRadius: 24.0
+        components:
+          pageBackground:
+            image:
+              enabled: false
+            lightMode:
+              color: f7f2e9ff
+          form:
+            lightMode:
+              backgroundColor: fffdf8ff
+              borderColor: e6ddd0ff
+            logo:
+              enabled: true
+              formInclusion: IN
+              location: CENTER
+              position: TOP
+          pageText:
+            lightMode:
+              headingColor: 24463bff
+              bodyColor: 1f302bff
+              descriptionColor: 716e63ff
+          primaryButton:
+            lightMode:
+              defaults:
+                backgroundColor: b84332ff
+                textColor: ffffffff
+              hover:
+                backgroundColor: a43d30ff
+                textColor: ffffffff
+              active:
+                backgroundColor: a43d30ff
+                textColor: ffffffff
+          secondaryButton:
+            lightMode:
+              defaults:
+                backgroundColor: e6eadfff
+                borderColor: e6ddd0ff
+                textColor: 24463bff
+              hover:
+                backgroundColor: d9e0d1ff
+                borderColor: e6ddd0ff
+                textColor: 24463bff
 
   PostConfirmationFunction:
     Type: AWS::Serverless::Function

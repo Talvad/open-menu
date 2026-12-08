@@ -86,8 +86,9 @@ These rules apply to everything under `frontend/`. The repository-wide
 
 ## Images and uploads
 
-- Use `next/image` for remote images. New hosts must be added to
-  `next.config.ts` → `images.remotePatterns`.
+- Use `next/image` for remote images. `next.config.ts` allows the host from
+  `MEDIA_URL` (CloudFront) and falls back to `**.cloudfront.net` when it is unset.
+  Set `MEDIA_URL` per deployment instead of editing the config.
 - Image uploads use a presigned S3 POST returned by the backend. Allowed types are
   JPEG, PNG, and WebP up to 3 MB; keep the client checks aligned with
   `lib/constants.ts`.

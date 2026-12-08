@@ -15,7 +15,7 @@ Live demo: <https://openmenu-ivory.vercel.app>
   required variants, extras, images, visibility, and availability.
 - Scheduled specials: temporary price, availability, or label for a date range,
   applied at read time in the shop's time zone.
-- CSV-style bulk item import (up to 49 items per request).
+- CSV upload and bulk item import (up to 49 items per request).
 - Admin approval workflow: pending, approved, rejected, suspended; rejected shops
   can be resubmitted.
 - Audit trail for every mutation, visible to admins.
@@ -95,10 +95,11 @@ sam build
 sam deploy --guided
 ```
 
-`samconfig.toml` already sets stack name `openmenu-backend`, region `ap-south-1`,
-and dev parameter overrides. During the guided deploy, supply a globally unique
-`CognitoDomainPrefix`, your callback/logout URLs, and optionally a Google OAuth
-client id/secret. Leave Google empty to disable "Continue with Google".
+`samconfig.toml` sets the stack name (`openmenu-backend`), region (`ap-south-1`),
+and the non-secret `dev` deploy parameters. During the guided deploy, confirm a
+globally unique `CognitoDomainPrefix`, your callback/logout URLs, and optionally a
+Google OAuth client id/secret. Leave Google empty to disable "Continue with Google";
+never commit the client secret.
 
 The stack outputs map to the frontend environment:
 
@@ -127,8 +128,8 @@ COGNITO_USER_POOL_ID=<region>_<pool-id>
 MEDIA_URL=https://<cloudfront-domain>
 ```
 
-`MEDIA_URL` is emitted by the stack but the frontend receives absolute image URLs
-from the API; it is currently informational.
+`MEDIA_URL` is used by `next.config.ts` to allow the CloudFront host for
+`next/image`; image URLs themselves are returned by the API.
 
 ```bash
 cd frontend
@@ -156,7 +157,7 @@ group of the `openmenu-<stage>` user pool. The pre-token Lambda grants the
 | `COGNITO_DOMAIN` | Yes | Hosted UI domain, e.g. `https://openmenu.auth.ap-south-1.amazoncognito.com`. |
 | `COGNITO_CLIENT_ID` | Yes | App client id (public client, PKCE). |
 | `COGNITO_USER_POOL_ID` | Yes | User pool id, e.g. `ap-south-1_abc123`. |
-| `MEDIA_URL` | No | CloudFront media base URL (currently informational). |
+| `MEDIA_URL` | No | CloudFront media origin. `next.config.ts` uses it to allow the host for `next/image`; image URLs come from the API. |
 | `NEXT_PUBLIC_WEB_VITALS_ENDPOINT` | No | Optional JSON `POST` endpoint for production Web Vitals. |
 | `VERCEL_PROJECT_PRODUCTION_URL` | No | Vercel-provided production host used by `lib/seo.ts`. |
 
@@ -231,23 +232,27 @@ Backend:
 ```bash
 sam validate
 sam build
-sam deploy
+sam deploy --guided   # first deployment; review parameters and optionally save
+sam deploy            # subsequent deployments (uses samconfig.toml)
 sam local start-api
+
+cd src
+npm test
 ```
 
 ## Validation notes
 
 - Frontend checks: `pnpm lint && pnpm build`.
-- Backend checks: `sam validate && sam build`. Add `--lint` to `sam validate` only
-  if `cfn-lint` is installed.
-- `cd backend/src && npm run compile` currently fails because TypeScript 4.8 cannot
-  parse the Zod 4 declaration files. Use `sam build` (esbuild) instead of downgrading
-  dependencies.
-- There is no automated test suite. `npm test` / `npm run unit` in `backend/src` are
-  leftovers and are not a working check.
+- Backend checks: `sam validate && sam build` (`samconfig.toml` enables template
+  linting).
+- Backend tests: `cd backend/src && npm test` (TypeScript type-check + Jest). Tests
+  are unit tests for validation, scopes, pre-token claims, and pure helpers; they do
+  not call AWS.
 - Next.js 16 differs from older documentation. The auto-generated
   `frontend/AGENTS.md` points to `frontend/node_modules/next/dist/docs/`; consult it
   before changing framework-level code.
+- Set `MEDIA_URL` in every deployment so `next.config.ts` allows the CloudFront host
+  for `next/image`. Without it, a `**.cloudfront.net` fallback is used.
 
 ## Security notes
 

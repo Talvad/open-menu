@@ -64,8 +64,8 @@ asked; focus on correctness, security, and consistency.
 
 - Does `cd frontend && pnpm lint && pnpm build` pass?
 - Does `cd backend && sam validate && sam build` pass?
-- Note that `backend/src` `npm run compile` and `npm test` are currently broken; do
-  not report them as required passing checks.
+- Does `cd backend/src && npm test` pass (type-check + Jest)? New pure logic should
+  come with a unit test where practical.
 - Is the change covered by a manual smoke test (owner, admin, public)?
 
 ## Output format

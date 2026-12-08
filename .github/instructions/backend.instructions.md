@@ -11,6 +11,9 @@ These rules apply to `backend/src/**`. The repository-wide
 
 - AWS SAM, TypeScript, Lambda `nodejs24.x`, x86_64, esbuild bundling.
 - Dependencies are managed with npm from `backend/src/` (`package-lock.json`).
+- Every function uses `CodeUri: src` with entry points under `handlers/*.ts`. Keep
+  runtime dependencies (including esbuild) in `backend/src/package.json`; SAM
+  installs them during `sam build`.
 - `template.yaml` at `backend/` is the deployment source of truth.
 - Do **not** add a second router, a framework (Express/Fastify), or a new ORM. The
   app is a small set of Lambda handlers over the AWS SDK v3.
@@ -63,7 +66,8 @@ Public endpoints are the exception: they get their own Lambda (see
 
 - Single table, on-demand. Use `keys` from `lib/db.ts`; every record has `entity`.
 - Use `queryAll` (bounded pagination) and `listByPrefix`, not raw scans.
-- Build partial updates with `buildUpdate`; it skips `undefined` values.
+- Build partial updates with `buildUpdate`; it skips `undefined` values and throws if
+  no field remains, so always include `updatedAt`.
 - Use `TransactWriteCommand` when consistency matters:
   - creating a shop: slug lock + owner lock + shop record,
   - importing items: group condition checks + item writes + audit entry,
@@ -113,20 +117,21 @@ the newest 50 entries.
 
 ```bash
 cd backend
-sam validate          # add --lint when cfn-lint is installed
+sam validate          # template + cfn lint (enabled in samconfig.toml)
 sam build
 sam deploy
 sam local start-api   # requires Docker
 ```
 
-Known issues:
+Testing:
 
-- `cd backend/src && npm run compile` fails because TypeScript 4.8 cannot parse the
-  Zod 4 declaration files. Do not downgrade Zod or silence the errors. Use
-  `sam build` (esbuild) as the real build check. If you upgrade TypeScript, verify
-  the whole build.
-- There is no Jest setup. `npm test` / `npm run unit` are leftovers and must not be
-  cited as passing checks.
+- `cd backend/src && npm test` runs the TypeScript type-check and then Jest.
+- Tests are co-located (`*.test.ts`) and use `tsconfig.test.json`; the production
+  `tsconfig.json` excludes them.
+- They are unit tests for pure logic (validation, scopes, pre-token claims, DB
+  update expressions). They never call AWS. There is no integration/e2e suite.
+- `samconfig.toml` contains the non-secret deploy parameters for the `dev` stack.
+  Never add the Google client secret or any other credential.
 
 Before finishing, confirm the route is registered in `template.yaml`, the router,
 and the handler, and that any new scope is granted by `handlers/pre-token.ts`.

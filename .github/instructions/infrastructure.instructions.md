@@ -7,6 +7,14 @@ applyTo: "backend/template.yaml,backend/samconfig.toml"
 These rules apply to the SAM template and deploy configuration. The
 repository-wide `.github/copilot-instructions.md` also applies.
 
+## Build layout
+
+- Every function uses `CodeUri: src` and an entry point under `handlers/`. Keep all
+  runtime dependencies, including esbuild, in `backend/src/package.json` so SAM can
+  install and bundle them.
+- Do not move the package files to `backend/` unless you also update every
+  `CodeUri`/`EntryPoints` pair; otherwise `sam build` cannot find esbuild.
+
 ## Route and scope contract
 
 API Gateway enforces auth before any Lambda runs, so the template must stay in lock
@@ -73,9 +81,9 @@ SomeRoute:
 
 - `Stage` is `dev` or `prod`; production enables point-in-time recovery, deletion
   protection, and Cognito deletion protection.
-- `samconfig.toml` holds stack name, region, and parameter overrides. It may contain
-  non-secret values such as a public OAuth client id; **never** add passwords,
-  client secrets, tokens, or account-specific secrets.
+- `samconfig.toml` holds the stack name, region, and non-secret deploy parameters.
+  A Google OAuth client id is public and may be committed; **never** add passwords,
+  client secrets, tokens, or other credentials to the file.
 - `GoogleClientSecret` must remain a `NoEcho` parameter supplied at deploy time.
 - `CallbackUrls`, `LogoutUrls`, and `WebOrigins` must include the deployed frontend
   origin (`APP_URL`) and `http://localhost:3000` for local development.
@@ -97,10 +105,10 @@ SomeRoute:
 
 ```bash
 cd backend
-sam validate          # add --lint when cfn-lint is installed
+sam validate          # template + cfn lint (enabled in samconfig.toml)
 sam build
-sam deploy --guided   # first deployment
-sam deploy            # subsequent deployments via samconfig.toml
+sam deploy --guided   # first deployment; review parameters and optionally save
+sam deploy            # subsequent deployments (uses samconfig.toml)
 ```
 
 After deploying, update the frontend environment from the stack outputs and verify

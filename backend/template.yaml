@@ -188,9 +188,9 @@ Resources:
       BuildProperties:
         Target: es2022
         Sourcemap: false
-        EntryPoints: [src/handlers/post-confirmation.ts]
+        EntryPoints: [handlers/post-confirmation.ts]
     Properties:
-      CodeUri: .
+      CodeUri: src
       Handler: post-confirmation.handler
       Environment:
         Variables:
@@ -222,9 +222,9 @@ Resources:
       BuildProperties:
         Target: es2022
         Sourcemap: true
-        EntryPoints: [src/handlers/pre-signup.ts]
+        EntryPoints: [handlers/pre-signup.ts]
     Properties:
-      CodeUri: .
+      CodeUri: src
       Handler: pre-signup.handler
       Policies:
         - Statement:
@@ -250,9 +250,9 @@ Resources:
       BuildProperties:
         Target: es2022
         Sourcemap: false
-        EntryPoints: [src/handlers/pre-token.ts]
+        EntryPoints: [handlers/pre-token.ts]
     Properties:
-      CodeUri: .
+      CodeUri: src
       Handler: pre-token.handler
       Timeout: 5 # runs inside the sign-in flow: keep it fast (Cognito allows at most 5 s)
 
@@ -361,9 +361,9 @@ Resources:
       BuildProperties:
         Target: es2022
         Sourcemap: false
-        EntryPoints: [src/handlers/public.ts]
+        EntryPoints: [handlers/public.ts]
     Properties:
-      CodeUri: .
+      CodeUri: src
       Handler: public.handler
       Environment:
         Variables:
@@ -390,9 +390,9 @@ Resources:
       BuildProperties:
         Target: es2022
         Sourcemap: false
-        EntryPoints: [src/handlers/api.ts]
+        EntryPoints: [handlers/api.ts]
     Properties:
-      CodeUri: .
+      CodeUri: src
       Handler: api.handler
       Timeout: 15
       Environment:

@@ -71,6 +71,7 @@ export function buildUpdate(fields: Record<string, unknown>) {
     sets.push(`#f${i} = :v${i}`);
     i++;
   }
+  if (!sets.length) throw new Error('No fields to update');
   return {
     UpdateExpression: `SET ${sets.join(', ')}`,
     ExpressionAttributeNames: names,
